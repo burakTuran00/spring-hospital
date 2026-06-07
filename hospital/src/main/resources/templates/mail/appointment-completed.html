@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 30px auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header { background: #2e7d32; color: white; padding: 24px; text-align: center; }
+        .header h1 { margin: 0; font-size: 22px; }
+        .body { padding: 32px; color: #333; }
+        .info-box { background: #f0fff4; border-left: 4px solid #2e7d32; padding: 16px; border-radius: 4px; margin: 20px 0; }
+        .info-row { display: flex; justify-content: space-between; margin: 8px 0; }
+        .label { font-weight: bold; color: #555; }
+        .value { color: #222; }
+        .footer { background: #f8f8f8; text-align: center; padding: 16px; font-size: 12px; color: #999; }
+        .badge { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 4px 12px; border-radius: 12px; font-weight: bold; }
+        .notes { background: #fffde7; border-left: 4px solid #f9a825; padding: 12px 16px; border-radius: 4px; margin-top: 16px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🏥 Hastane Yönetim Sistemi</h1>
+        <p style="margin:8px 0 0">Muayene Tamamlandı</p>
+    </div>
+    <div class="body">
+        <p>Sayın <strong th:text="${patientName}"></strong>,</p>
+        <p>Muayeneniz tamamlanmıştır. Detaylar aşağıda yer almaktadır.</p>
+
+        <div class="info-box">
+            <div class="info-row">
+                <span class="label">Doktor:</span>
+                <span class="value" th:text="${doctorName}"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">Tarih:</span>
+                <span class="value" th:text="${appointmentDate}"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">Durum:</span>
+                <span class="badge">TAMAMLANDI</span>
+            </div>
+        </div>
+
+        <div class="notes" th:if="${notes != null and !#strings.isEmpty(notes)}">
+            <strong>Doktor Notu:</strong>
+            <p th:text="${notes}" style="margin: 8px 0 0;"></p>
+        </div>
+
+        <p style="margin-top: 20px;">Reçetelerinizi sisteminizden görüntüleyebilirsiniz.</p>
+        <p>Sağlıklı günler dileriz. 🌿</p>
+    </div>
+    <div class="footer">
+        <p>Bu mail otomatik olarak gönderilmiştir. Lütfen yanıtlamayınız.</p>
+        <p>© 2026 Hastane Yönetim Sistemi</p>
+    </div>
+</div>
+</body>
+</html>

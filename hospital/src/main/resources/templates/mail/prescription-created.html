@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 30px auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header { background: #6a1b9a; color: white; padding: 24px; text-align: center; }
+        .header h1 { margin: 0; font-size: 22px; }
+        .body { padding: 32px; color: #333; }
+        .info-box { background: #f3e5f5; border-left: 4px solid #6a1b9a; padding: 16px; border-radius: 4px; margin: 20px 0; }
+        .info-row { display: flex; justify-content: space-between; margin: 8px 0; }
+        .label { font-weight: bold; color: #555; }
+        .value { color: #222; }
+        .footer { background: #f8f8f8; text-align: center; padding: 16px; font-size: 12px; color: #999; }
+        .medicine-box { background: #fafafa; border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin-top: 16px; }
+        .warning { background: #fff3e0; border-left: 4px solid #ef6c00; padding: 12px 16px; border-radius: 4px; margin-top: 16px; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🏥 Hastane Yönetim Sistemi</h1>
+        <p style="margin:8px 0 0">Reçete Bilgilendirmesi</p>
+    </div>
+    <div class="body">
+        <p>Sayın <strong th:text="${patientName}"></strong>,</p>
+        <p>Doktorunuz tarafından aşağıdaki reçete düzenlenmiştir.</p>
+
+        <div class="info-box">
+            <div class="info-row">
+                <span class="label">Doktor:</span>
+                <span class="value" th:text="${doctorName}"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">Reçete Tarihi:</span>
+                <span class="value" th:text="${issueDate}"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">Son Kullanma:</span>
+                <span class="value" th:text="${expiryDate}"></span>
+            </div>
+        </div>
+
+        <div class="medicine-box">
+            <strong>💊 İlaç Bilgisi</strong>
+            <div class="info-row" style="margin-top: 12px;">
+                <span class="label">İlaç Adı:</span>
+                <span class="value" th:text="${medicineName}"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">Etken Madde:</span>
+                <span class="value" th:text="${activeIngredient}"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">Kullanım:</span>
+                <span class="value" th:text="${dosageInstruction}"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">Süre:</span>
+                <span class="value" th:text="${durationDays} + ' gün'"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">Adet:</span>
+                <span class="value" th:text="${quantity} + ' kutu'"></span>
+            </div>
+        </div>
+
+        <div class="warning" th:if="${notes != null and !#strings.isEmpty(notes)}">
+            <strong>📝 Doktor Notu:</strong>
+            <p th:text="${notes}" style="margin: 6px 0 0;"></p>
+        </div>
+
+        <p style="margin-top: 20px;">İlacınızı doktor tavsiyesi doğrultusunda kullanınız.</p>
+        <p>Sağlıklı günler dileriz. 🌿</p>
+    </div>
+    <div class="footer">
+        <p>Bu mail otomatik olarak gönderilmiştir. Lütfen yanıtlamayınız.</p>
+        <p>© 2026 Hastane Yönetim Sistemi</p>
+    </div>
+</div>
+</body>
+</html>
