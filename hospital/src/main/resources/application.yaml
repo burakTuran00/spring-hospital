@@ -2,13 +2,6 @@ spring:
   application:
     name: hospital-automation
 
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://localhost:8180/realms/hospital
-          jwk-set-uri: http://localhost:8180/realms/hospital/protocol/openid-connect/certs
-
   datasource:
     url: jdbc:postgresql://localhost:5432/hospital_db
     username: hospital_user
@@ -20,7 +13,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -32,29 +25,12 @@ spring:
   flyway:
     enabled: false
 
-  data:
-    redis:
-      host: localhost
-      port: 6379
-      password: redis_pass
-      timeout: 2000ms
-      lettuce:
-        pool:
-          max-active: 8
-          max-idle: 8
-          min-idle: 2
-          max-wait: 1000ms
-
-  cache:
-    type: redis
-    redis:
-      cache-null-values: false
-
-  kafka:
-    bootstrap-servers: localhost:9092
-
-  elasticsearch:
-    uris: http://localhost:9200
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/hospital
+          jwk-set-uri: http://localhost:8180/realms/hospital/protocol/openid-connect/certs
 
   mail:
     host: localhost
@@ -69,33 +45,9 @@ keycloak:
   realm: hospital
   auth-server-url: http://localhost:8180
   client-id: hospital-client
-  client-secret: 5b7UofON1cMC2YYesFP8RPolTVX8n0V6
-
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
-    enabled: true
-    oauth:
-      client-id: hospital-client
-      client-secret: 5b7UofON1cMC2YYesFP8RPolTVX8n0V6
-      use-basic-authentication-with-access-code-grant: true
-    tags-sorter: alpha
-    operations-sorter: alpha
-    display-request-duration: true
-    try-it-out-enabled: true
-  api-docs:
-    path: /api-docs
-    enabled: true
+  client-secret: BFhQMxYYX53YYQrd19C8esSOHnqj11zY
 
 server:
   port: 8080
   servlet:
     context-path: /api
-
-logging:
-  level:
-    root: INFO
-    com.bturan.hospital: DEBUG
-    org.hibernate.SQL: DEBUG
-    org.springframework.security: TRACE
-    org.springframework.cache: DEBUG

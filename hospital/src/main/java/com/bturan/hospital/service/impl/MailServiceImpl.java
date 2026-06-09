@@ -40,7 +40,8 @@ public class MailServiceImpl implements MailService {
             mailSender.send(message);
             log.info("Mail gönderildi: {} → {}", mailDTO.getTemplate(), mailDTO.getTo());
 
-        } catch (MessagingException e) {
+        }
+        catch (MessagingException e) {
             log.error("Mail gönderilemedi: {}", e.getMessage());
         }
     }

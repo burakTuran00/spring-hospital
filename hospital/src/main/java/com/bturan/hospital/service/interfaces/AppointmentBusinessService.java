@@ -9,4 +9,6 @@ public interface AppointmentBusinessService {
     AppointmentResponse cancel(Long appointmentId, Long patientId, AppointmentCancelRequest request);
     CompleteAppointmentResponse complete(Long appointmentId, Long doctorId, CompleteAppointmentRequest request);
     AvailableSlotResponse getAvailableSlots(Long doctorId, LocalDate date, Integer durationMinutes);
+    AppointmentResponse create(AppointmentCreateRequest request);
+    AppointmentResponse postpone(Long id, Long doctorId, AppointmentPostponeRequest request);
 }

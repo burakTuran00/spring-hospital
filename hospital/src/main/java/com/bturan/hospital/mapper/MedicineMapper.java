@@ -7,10 +7,8 @@ import com.bturan.hospital.dto.Medicine.MedicineUpdateRequest;
 import com.bturan.hospital.entity.Medicine;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
-public class MedicineMapper {
+public class MedicineMapper implements BaseMapper<Medicine, MedicineResponse>{
 
     public Medicine toEntity(MedicineCreateRequest request) {
         return Medicine.builder()
@@ -38,16 +36,21 @@ public class MedicineMapper {
         medicine.setStorageConditions(request.storageConditions());
     }
 
+    @Override
     public MedicineResponse toResponse(Medicine m) {
         return new MedicineResponse(
-                m.getId(), m.getName(), m.getActiveIngredient(), m.getDosage(),
-                m.getForm(), m.getBarcode(), m.getManufacturer(), m.getMedicineClass(),
-                m.getSideEffects(), m.getStorageConditions(),
-                m.getCreatedAt(), m.getUpdatedAt()
+                m.getId(),
+                m.getName(),
+                m.getActiveIngredient(),
+                m.getDosage(),
+                m.getForm(),
+                m.getBarcode(),
+                m.getManufacturer(),
+                m.getMedicineClass(),
+                m.getSideEffects(),
+                m.getStorageConditions(),
+                m.getCreatedAt(),
+                m.getUpdatedAt()
         );
-    }
-
-    public List<MedicineResponse> toResponseList(List<Medicine> medicines) {
-        return medicines.stream().map(this::toResponse).toList();
     }
 }

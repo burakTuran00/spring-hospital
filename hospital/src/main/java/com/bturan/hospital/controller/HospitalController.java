@@ -5,11 +5,9 @@ import com.bturan.hospital.dto.Hospital.HospitalResponse;
 import com.bturan.hospital.dto.Hospital.HospitalUpdateRequest;
 import com.bturan.hospital.entity.enums.HospitalType;
 import com.bturan.hospital.service.interfaces.HospitalService;
-import com.bturan.hospital.utils.CacheNames;
-import com.bturan.hospital.utils.RoleConstants;
+import com.bturan.hospital.utils.common.RoleConstants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -54,6 +52,7 @@ public class HospitalController {
     public ResponseEntity<HospitalResponse> create(@Valid @RequestBody HospitalCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(hospitalService.create(request));
     }
+
 
     @PutMapping("/{id}")
     @PreAuthorize(RoleConstants.ADMIN_ONLY)

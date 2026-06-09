@@ -3,9 +3,10 @@ package com.bturan.hospital.controller;
 import com.bturan.hospital.dto.Doctor.DoctorCreateRequest;
 import com.bturan.hospital.dto.Doctor.DoctorResponse;
 import com.bturan.hospital.dto.Doctor.DoctorUpdateRequest;
+import com.bturan.hospital.dto.Patient.PatientResponse;
 import com.bturan.hospital.entity.enums.EmploymentType;
 import com.bturan.hospital.service.interfaces.DoctorService;
-import com.bturan.hospital.utils.RoleConstants;
+import com.bturan.hospital.utils.common.RoleConstants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -53,12 +54,6 @@ public class DoctorController {
         return ResponseEntity.ok(doctorService.getByEmploymentType(type));
     }
 
-    @GetMapping("/search")
-    @PreAuthorize(RoleConstants.ALL_ROLES)
-    public ResponseEntity<List<DoctorResponse>> searchByName(@RequestParam String keyword) {
-        return ResponseEntity.ok(doctorService.searchByName(keyword));
-    }
-
     @GetMapping("/specialization")
     @PreAuthorize(RoleConstants.ALL_ROLES)
     public ResponseEntity<List<DoctorResponse>> getBySpecialization(@RequestParam String specialization) {
@@ -83,5 +78,24 @@ public class DoctorController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         doctorService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/department/{departmentId}/hospital/{hospitalId}")
+    @PreAuthorize(RoleConstants.ALL_ROLES)
+    public ResponseEntity<List<DoctorResponse>> getByDepartmentAndHospital(@PathVariable Long departmentId,
+                                                                           @PathVariable Long hospitalId) {
+        return ResponseEntity.ok(doctorService.getByDepartmentAndHospital(departmentId, hospitalId));
+    }
+
+    @GetMapping("/by-email")
+    @PreAuthorize(RoleConstants.ALL_ROLES)
+    public ResponseEntity<DoctorResponse> getByEmail(@RequestParam(required = true) String email) {
+        return ResponseEntity.ok(doctorService.getByEmail(email));
+    }
+
+    @GetMapping("/{id}/patients")
+    @PreAuthorize(RoleConstants.ADMIN_OR_DOCTOR)
+    public ResponseEntity<List<PatientResponse>> getPatientsByDoctorId(@PathVariable Long id) {
+        return ResponseEntity.ok(doctorService.getPatientsByDoctorId(id));
     }
 }

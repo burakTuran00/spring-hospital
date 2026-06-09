@@ -5,7 +5,7 @@ import com.bturan.hospital.dto.Patient.PatientResponse;
 import com.bturan.hospital.dto.Patient.PatientUpdateRequest;
 import com.bturan.hospital.entity.enums.InsuranceType;
 import com.bturan.hospital.service.interfaces.PatientService;
-import com.bturan.hospital.utils.RoleConstants;
+import com.bturan.hospital.utils.common.RoleConstants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -47,16 +47,16 @@ public class PatientController {
         return ResponseEntity.ok(patientService.getByCity(city));
     }
 
+    @GetMapping("/email/{email}")
+    @PreAuthorize(RoleConstants.ALL_ROLES)
+    public ResponseEntity<PatientResponse> getByEmail(@PathVariable String email) {
+        return ResponseEntity.ok(patientService.getByEmail(email));
+    }
+
     @GetMapping("/insurance/{type}")
     @PreAuthorize(RoleConstants.ADMIN_OR_DOCTOR)
     public ResponseEntity<List<PatientResponse>> getByInsuranceType(@PathVariable InsuranceType type) {
         return ResponseEntity.ok(patientService.getByInsuranceType(type));
-    }
-
-    @GetMapping("/search")
-    @PreAuthorize(RoleConstants.ADMIN_OR_DOCTOR)
-    public ResponseEntity<List<PatientResponse>> searchByName(@RequestParam String keyword) {
-        return ResponseEntity.ok(patientService.searchByName(keyword));
     }
 
     @PostMapping
@@ -78,4 +78,6 @@ public class PatientController {
         patientService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+
 }

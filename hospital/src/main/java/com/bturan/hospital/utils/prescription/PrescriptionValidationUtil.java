@@ -1,4 +1,4 @@
-package com.bturan.hospital.utils;
+package com.bturan.hospital.utils.prescription;
 
 import com.bturan.hospital.entity.Medicine;
 import com.bturan.hospital.entity.Patient;

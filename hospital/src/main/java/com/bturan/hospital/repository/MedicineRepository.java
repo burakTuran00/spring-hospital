@@ -14,15 +14,10 @@ import java.util.Optional;
 public interface MedicineRepository extends JpaRepository<Medicine, Long> {
 
     Optional<Medicine> findByName(String name);
-
     Optional<Medicine> findByBarcode(String barcode);
-
     List<Medicine> findByMedicineClass(MedicineClass medicineClass);
-
     List<Medicine> findByManufacturerIgnoreCase(String manufacturer);
-
     boolean existsByName(String name);
-
     boolean existsByBarcode(String barcode);
 
     @Query("SELECT m FROM Medicine m WHERE LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))")

@@ -14,14 +14,11 @@ import java.util.Optional;
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     Optional<Doctor> findByEmail(String email);
-
     Optional<Doctor> findByFirstName(String firstName);
-
     List<Doctor> findByDepartmentId(Long departmentId);
-
     List<Doctor> findByEmploymentType(EmploymentType employmentType);
-
     List<Doctor> findByTitleIgnoreCase(String title);
+    List<Doctor> findByDepartmentIdAndDepartmentHospitalId(Long departmentId, Long hospitalId);
 
     boolean existsByEmail(String email);
 

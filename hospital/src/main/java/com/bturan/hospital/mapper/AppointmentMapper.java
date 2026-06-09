@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-public class AppointmentMapper {
+public class AppointmentMapper implements BaseMapper<Appointment, AppointmentResponse>{
 
     public Appointment toEntity(AppointmentCreateRequest request, Patient patient, Doctor doctor) {
         return Appointment.builder()
@@ -38,6 +38,7 @@ public class AppointmentMapper {
         appointment.setFee(request.fee());
     }
 
+    @Override
     public AppointmentResponse toResponse(Appointment a) {
         return new AppointmentResponse(
                 a.getId(),
@@ -53,7 +54,5 @@ public class AppointmentMapper {
         );
     }
 
-    public List<AppointmentResponse> toResponseList(List<Appointment> appointments) {
-        return appointments.stream().map(this::toResponse).toList();
-    }
+
 }

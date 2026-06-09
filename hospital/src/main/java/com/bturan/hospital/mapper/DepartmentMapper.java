@@ -7,10 +7,8 @@ import com.bturan.hospital.entity.Department;
 import com.bturan.hospital.entity.Hospital;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
-public class DepartmentMapper {
+public class DepartmentMapper implements BaseMapper<Department, DepartmentResponse>{
 
     public Department toEntity(DepartmentCreateRequest request, Hospital hospital) {
         return Department.builder()
@@ -33,14 +31,16 @@ public class DepartmentMapper {
 
     public DepartmentResponse toResponse(Department d) {
         return new DepartmentResponse(
-                d.getId(), d.getName(), d.getDescription(), d.getPhone(),
-                d.getLocation(), d.getCapacity(),
-                d.getHospital().getId(), d.getHospital().getName(),
-                d.getCreatedAt(), d.getUpdatedAt()
+                d.getId(),
+                d.getName(),
+                d.getDescription(),
+                d.getPhone(),
+                d.getLocation(),
+                d.getCapacity(),
+                d.getHospital().getId(),
+                d.getHospital().getName(),
+                d.getCreatedAt(),
+                d.getUpdatedAt()
         );
-    }
-
-    public List<DepartmentResponse> toResponseList(List<Department> departments) {
-        return departments.stream().map(this::toResponse).toList();
     }
 }

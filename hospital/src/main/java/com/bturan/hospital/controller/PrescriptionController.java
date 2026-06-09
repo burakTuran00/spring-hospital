@@ -5,7 +5,7 @@ import com.bturan.hospital.dto.Prescription.PrescriptionResponse;
 import com.bturan.hospital.dto.Prescription.PrescriptionUpdateRequest;
 import com.bturan.hospital.entity.enums.PrescriptionStatus;
 import com.bturan.hospital.service.interfaces.PrescriptionService;
-import com.bturan.hospital.utils.RoleConstants;
+import com.bturan.hospital.utils.common.RoleConstants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -55,15 +55,20 @@ public class PrescriptionController {
 
     @GetMapping("/status/{status}")
     @PreAuthorize(RoleConstants.ALL_ROLES)
-    public ResponseEntity<List<PrescriptionResponse>> getByStatus(
-            @PathVariable PrescriptionStatus status) {
+    public ResponseEntity<List<PrescriptionResponse>> getByStatus(@PathVariable PrescriptionStatus status) {
         return ResponseEntity.ok(prescriptionService.getByStatus(status));
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize(RoleConstants.DOCTOR_OR_ADMIN)
+    public ResponseEntity<PrescriptionResponse> updateStatus(@PathVariable Long id,
+                                                             @RequestParam PrescriptionStatus status) {
+        return ResponseEntity.ok(prescriptionService.updateStatus(id, status));
     }
 
     @PostMapping
     @PreAuthorize(RoleConstants.ADMIN_OR_DOCTOR)
-    public ResponseEntity<PrescriptionResponse> create(
-            @Valid @RequestBody PrescriptionCreateRequest request) {
+    public ResponseEntity<PrescriptionResponse> create(@Valid @RequestBody PrescriptionCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(prescriptionService.create(request));
     }
 

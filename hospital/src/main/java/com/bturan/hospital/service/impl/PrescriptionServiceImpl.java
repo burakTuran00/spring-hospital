@@ -14,48 +14,51 @@ import com.bturan.hospital.repository.DoctorRepository;
 import com.bturan.hospital.repository.MedicineRepository;
 import com.bturan.hospital.repository.PatientRepository;
 import com.bturan.hospital.repository.PrescriptionRepository;
+import com.bturan.hospital.service.interfaces.DoctorService;
+import com.bturan.hospital.service.interfaces.MedicineService;
+import com.bturan.hospital.service.interfaces.PatientService;
 import com.bturan.hospital.service.interfaces.PrescriptionService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class PrescriptionServiceImpl implements PrescriptionService {
 
     private final PrescriptionRepository prescriptionRepository;
-    private final PatientRepository patientRepository;
-    private final DoctorRepository doctorRepository;
-    private final MedicineRepository medicineRepository;
+
+    private final PatientService patientService;
+    private final DoctorService doctorService;
+    private final MedicineService medicineService;
+
     private final PrescriptionMapper prescriptionMapper;
 
-    public PrescriptionServiceImpl(PrescriptionRepository prescriptionRepository,
-                                   PatientRepository patientRepository,
-                                   DoctorRepository doctorRepository,
-                                   MedicineRepository medicineRepository,
-                                   PrescriptionMapper prescriptionMapper) {
-        this.prescriptionRepository = prescriptionRepository;
-        this.patientRepository = patientRepository;
-        this.doctorRepository = doctorRepository;
-        this.medicineRepository = medicineRepository;
-        this.prescriptionMapper = prescriptionMapper;
-    }
 
     @Override
-    public PrescriptionResponse create(PrescriptionCreateRequest request) {
-        Patient patient = patientRepository.findById(request.patientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Hasta bulunamadı: " + request.patientId()));
-        Doctor doctor = doctorRepository.findById(request.doctorId())
-                .orElseThrow(() -> new ResourceNotFoundException("Doktor bulunamadı: " + request.doctorId()));
-        Medicine medicine = medicineRepository.findById(request.medicineId())
-                .orElseThrow(() -> new ResourceNotFoundException("İlaç bulunamadı: " + request.medicineId()));
-        return prescriptionMapper.toResponse(
-                prescriptionRepository.save(prescriptionMapper.toEntity(request, patient, doctor, medicine)));
+    public PrescriptionResponse create(PrescriptionCreateRequest request)
+    {
+        Patient patient = patientService.findByIdOrThrow(request.patientId());
+        Doctor doctor = doctorService.findByIdOrThrow(request.doctorId());
+        Medicine medicine = medicineService.findByIdOrThrow(request.medicineId());
+
+        Prescription prescription = prescriptionMapper.toEntity(request, patient, doctor, medicine);
+        return prescriptionMapper.toResponse(prescriptionRepository.save(prescription));
     }
 
     @Override
     public PrescriptionResponse update(Long id, PrescriptionUpdateRequest request) {
         Prescription prescription = findByIdOrThrow(id);
         prescriptionMapper.updateEntity(prescription, request);
+        return prescriptionMapper.toResponse(prescriptionRepository.save(prescription));
+    }
+
+    @Override
+    public PrescriptionResponse updateStatus(Long id, PrescriptionStatus status) {
+        Prescription prescription = prescriptionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reçete bulunamadı: " + id));
+        prescription.setStatus(status);
         return prescriptionMapper.toResponse(prescriptionRepository.save(prescription));
     }
 

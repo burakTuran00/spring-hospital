@@ -10,27 +10,28 @@ import com.bturan.hospital.exception.custom.ResourceNotFoundException;
 import com.bturan.hospital.mapper.HospitalMapper;
 import com.bturan.hospital.repository.HospitalRepository;
 import com.bturan.hospital.service.interfaces.HospitalService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class HospitalServiceImpl implements HospitalService {
 
     private final HospitalRepository hospitalRepository;
     private final HospitalMapper hospitalMapper;
 
-    public HospitalServiceImpl(HospitalRepository hospitalRepository, HospitalMapper hospitalMapper) {
-        this.hospitalRepository = hospitalRepository;
-        this.hospitalMapper = hospitalMapper;
-    }
-
     @Override
-    public HospitalResponse create(HospitalCreateRequest request) {
+    public HospitalResponse create(HospitalCreateRequest request)
+    {
         if (hospitalRepository.existsByName(request.name())) {
             throw new DuplicateResourceException("Bu isimde bir hastane zaten mevcut: " + request.name());
         }
-        return hospitalMapper.toResponse(hospitalRepository.save(hospitalMapper.toEntity(request)));
+
+        Hospital newHospital = hospitalMapper.toEntity(request);
+        hospitalRepository.save(newHospital);
+        return hospitalMapper.toResponse(newHospital);
     }
 
     @Override
@@ -65,7 +66,8 @@ public class HospitalServiceImpl implements HospitalService {
         hospitalRepository.delete(findByIdOrThrow(id));
     }
 
-    private Hospital findByIdOrThrow(Long id) {
+    @Override
+    public Hospital findByIdOrThrow(Long id) {
         return hospitalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Hastane bulunamadı: " + id));
     }

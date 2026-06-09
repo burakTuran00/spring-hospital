@@ -1,6 +1,5 @@
 package com.bturan.hospital.mapper;
 
-
 import com.bturan.hospital.dto.Prescription.PrescriptionCreateRequest;
 import com.bturan.hospital.dto.Prescription.PrescriptionResponse;
 import com.bturan.hospital.dto.Prescription.PrescriptionUpdateRequest;
@@ -11,13 +10,13 @@ import com.bturan.hospital.entity.Prescription;
 import com.bturan.hospital.entity.enums.PrescriptionStatus;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
-public class PrescriptionMapper {
+public class PrescriptionMapper implements BaseMapper<Prescription, PrescriptionResponse>{
 
     public Prescription toEntity(PrescriptionCreateRequest request,
-                                 Patient patient, Doctor doctor, Medicine medicine) {
+                                 Patient patient,
+                                 Doctor doctor,
+                                 Medicine medicine) {
         return Prescription.builder()
                 .patient(patient)
                 .doctor(doctor)
@@ -41,6 +40,7 @@ public class PrescriptionMapper {
         prescription.setNotes(request.notes());
     }
 
+    @Override
     public PrescriptionResponse toResponse(Prescription p) {
         return new PrescriptionResponse(
                 p.getId(),
@@ -56,9 +56,5 @@ public class PrescriptionMapper {
                 p.getStatus(), p.getNotes(),
                 p.getCreatedAt(), p.getUpdatedAt()
         );
-    }
-
-    public List<PrescriptionResponse> toResponseList(List<Prescription> prescriptions) {
-        return prescriptions.stream().map(this::toResponse).toList();
     }
 }

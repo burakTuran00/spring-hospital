@@ -16,7 +16,6 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // ── BusinessException ve tüm alt sınıfları tek yerden yakalar ──
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handleBusiness(BusinessException ex) {
         log.warn("Business exception: {}", ex.getMessage());
@@ -29,7 +28,6 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    // ── @Valid / @Validated doğrulama hataları ──────────────────────
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -45,17 +43,18 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    // ── Path variable / request param tip uyuşmazlığı ──────────────
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         String message = String.format("'%s' parametresi için geçersiz değer: '%s'", ex.getName(), ex.getValue());
         log.warn("Type mismatch: {}", message);
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", message));
+                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(),
+                        "Bad Request",
+                        message
+                ));
     }
 
-    // ── Beklenmeyen tüm hatalar ─────────────────────────────────────
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneral(Exception ex) {
         log.error("Unexpected error: ", ex);

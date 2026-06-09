@@ -16,15 +16,11 @@ import java.util.Optional;
 public interface PatientRepository extends JpaRepository<Patient, Long> {
 
     Optional<Patient> findByTcNo(String tcNo);
-
+    Optional<Patient> findByEmail(String email);
     List<Patient> findByCityIgnoreCase(String city);
-
     List<Patient> findByInsuranceType(InsuranceType insuranceType);
-
     List<Patient> findByGender(Gender gender);
-
     boolean existsByTcNo(String tcNo);
-
     boolean existsByEmail(String email);
 
     @Query("SELECT p FROM Patient p WHERE LOWER(p.firstName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(p.lastName) LIKE LOWER(CONCAT('%', :keyword, '%'))")

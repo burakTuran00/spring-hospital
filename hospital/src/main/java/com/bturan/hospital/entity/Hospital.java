@@ -8,7 +8,11 @@ import java.util.List;
 
 @Entity
 @Table(name = "hospitals")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Hospital extends BaseEntity {
 
     @Column(nullable = false)

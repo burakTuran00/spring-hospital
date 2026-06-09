@@ -1,6 +1,5 @@
 package com.bturan.hospital.mapper;
 
-
 import com.bturan.hospital.dto.Appointment.AppointmentBookRequest;
 import com.bturan.hospital.dto.Appointment.AppointmentResponse;
 import com.bturan.hospital.dto.Appointment.AvailableSlotResponse;
@@ -16,7 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Component
-public class AppointmentBusinessMapper {
+public class AppointmentBusinessMapper implements BaseMapper<Appointment, AppointmentResponse>{
 
     public Appointment toEntity(AppointmentBookRequest request, Patient patient, Doctor doctor) {
         return Appointment.builder()
@@ -31,6 +30,7 @@ public class AppointmentBusinessMapper {
                 .build();
     }
 
+    @Override
     public AppointmentResponse toResponse(Appointment a) {
         return new AppointmentResponse(
                 a.getId(),
@@ -51,8 +51,10 @@ public class AppointmentBusinessMapper {
         return new CompleteAppointmentResponse(toResponse(appointment), prescriptions);
     }
 
-    public AvailableSlotResponse toSlotResponse(Doctor doctor, LocalDate date,
-                                                Integer durationMinutes, List<String> slots) {
+    public AvailableSlotResponse toSlotResponse(Doctor doctor,
+                                                LocalDate date,
+                                                Integer durationMinutes,
+                                                List<String> slots) {
         return new AvailableSlotResponse(
                 doctor.getId(),
                 doctor.getTitle() + " " + doctor.getFirstName() + " " + doctor.getLastName(),

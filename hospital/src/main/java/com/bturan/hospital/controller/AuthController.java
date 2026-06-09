@@ -31,6 +31,6 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> register(@RequestBody RegisterRequest request) {
         authService.register(request);
-        return ResponseEntity.ok(Map.of("message", "Kullanıcı oluşturuldu."));
+        return ResponseEntity.ok(Map.of("message", "Kayıt başarılı."));
     }
 }

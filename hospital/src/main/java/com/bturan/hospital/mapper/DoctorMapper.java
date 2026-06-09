@@ -7,10 +7,8 @@ import com.bturan.hospital.entity.Department;
 import com.bturan.hospital.entity.Doctor;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
-public class DoctorMapper {
+public class DoctorMapper implements BaseMapper<Doctor, DoctorResponse>{
 
     public Doctor toEntity(DoctorCreateRequest request, Department department) {
         return Doctor.builder()
@@ -40,18 +38,24 @@ public class DoctorMapper {
         doctor.setDepartment(department);
     }
 
+    @Override
     public DoctorResponse toResponse(Doctor d) {
         return new DoctorResponse(
-                d.getId(), d.getFirstName(), d.getLastName(), d.getEmail(),
-                d.getPhone(), d.getTitle(), d.getSpecialization(), d.getLicenseNumber(),
-                d.getExperienceYears(), d.getEmploymentType(),
-                d.getDepartment().getId(), d.getDepartment().getName(),
-                d.getDepartment().getHospital().getId(), d.getDepartment().getHospital().getName(),
+                d.getId(),
+                d.getFirstName(),
+                d.getLastName(),
+                d.getEmail(),
+                d.getPhone(),
+                d.getTitle(),
+                d.getSpecialization(),
+                d.getLicenseNumber(),
+                d.getExperienceYears(),
+                d.getEmploymentType(),
+                d.getDepartment().getId(),
+                d.getDepartment().getName(),
+                d.getDepartment().getHospital().getId(),
+                d.getDepartment().getHospital().getName(),
                 d.getCreatedAt(), d.getUpdatedAt()
         );
-    }
-
-    public List<DoctorResponse> toResponseList(List<Doctor> doctors) {
-        return doctors.stream().map(this::toResponse).toList();
     }
 }

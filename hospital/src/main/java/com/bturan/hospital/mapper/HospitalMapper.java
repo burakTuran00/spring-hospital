@@ -6,10 +6,8 @@ import com.bturan.hospital.dto.Hospital.HospitalUpdateRequest;
 import com.bturan.hospital.entity.Hospital;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
-public class HospitalMapper {
+public class HospitalMapper implements BaseMapper<Hospital, HospitalResponse> {
 
     public Hospital toEntity(HospitalCreateRequest request) {
         return Hospital.builder()
@@ -43,15 +41,23 @@ public class HospitalMapper {
         hospital.setBedCapacity(request.bedCapacity());
     }
 
+    @Override
     public HospitalResponse toResponse(Hospital h) {
-        return new HospitalResponse(h.getId(), h.getName(), h.getCity(), h.getDistrict(),
-                h.getAddress(), h.getPostalCode(), h.getPhone(), h.getEmail(),
-                h.getWebsite(), h.getFax(), h.getType(), h.getTaxNumber(),
-                h.getBedCapacity(), h.getCreatedAt(), h.getUpdatedAt()
+        return new HospitalResponse(h.getId(),
+                h.getName(),
+                h.getCity(),
+                h.getDistrict(),
+                h.getAddress(),
+                h.getPostalCode(),
+                h.getPhone(),
+                h.getEmail(),
+                h.getWebsite(),
+                h.getFax(),
+                h.getType(),
+                h.getTaxNumber(),
+                h.getBedCapacity(),
+                h.getCreatedAt(),
+                h.getUpdatedAt()
         );
-    }
-
-    public List<HospitalResponse> toResponseList(List<Hospital> hospitals) {
-        return hospitals.stream().map(this::toResponse).toList();
     }
 }

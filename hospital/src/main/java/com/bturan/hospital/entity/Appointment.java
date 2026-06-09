@@ -38,5 +38,6 @@ public class Appointment extends BaseEntity {
 
     private String notes;
     private String cancelReason;
+    private String postponeReason;
     private BigDecimal fee;
 }

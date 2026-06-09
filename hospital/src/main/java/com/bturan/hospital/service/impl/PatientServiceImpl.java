@@ -3,34 +3,36 @@ package com.bturan.hospital.service.impl;
 import com.bturan.hospital.dto.Patient.PatientCreateRequest;
 import com.bturan.hospital.dto.Patient.PatientResponse;
 import com.bturan.hospital.dto.Patient.PatientUpdateRequest;
+import com.bturan.hospital.entity.Doctor;
 import com.bturan.hospital.entity.Patient;
 import com.bturan.hospital.entity.enums.InsuranceType;
+import com.bturan.hospital.exception.custom.BusinessException;
 import com.bturan.hospital.exception.custom.DuplicateResourceException;
 import com.bturan.hospital.exception.custom.ResourceNotFoundException;
 import com.bturan.hospital.mapper.PatientMapper;
 import com.bturan.hospital.repository.PatientRepository;
+import com.bturan.hospital.service.interfaces.DoctorService;
 import com.bturan.hospital.service.interfaces.PatientService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class PatientServiceImpl implements PatientService {
 
     private final PatientRepository patientRepository;
     private final PatientMapper patientMapper;
-
-    public PatientServiceImpl(PatientRepository patientRepository, PatientMapper patientMapper) {
-        this.patientRepository = patientRepository;
-        this.patientMapper = patientMapper;
-    }
 
     @Override
     public PatientResponse create(PatientCreateRequest request) {
         if (patientRepository.existsByTcNo(request.tcNo())) {
             throw new DuplicateResourceException("Bu TC No ile kayıtlı hasta mevcut: " + request.tcNo());
         }
-        return patientMapper.toResponse(patientRepository.save(patientMapper.toEntity(request)));
+        Patient patient = patientMapper.toEntity(request);
+        return patientMapper.toResponse(patientRepository.save(patient));
     }
 
     @Override
@@ -67,17 +69,21 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
-    public List<PatientResponse> searchByName(String keyword) {
-        return patientMapper.toResponseList(patientRepository.searchByName(keyword));
-    }
-
-    @Override
     public void delete(Long id) {
         patientRepository.delete(findByIdOrThrow(id));
     }
 
-    private Patient findByIdOrThrow(Long id) {
+    @Override
+    public PatientResponse getByEmail(String email) {
+        Patient patient = patientRepository.findByEmail(email)
+                .orElseThrow(() -> new BusinessException("Hasta bulunamadı.", HttpStatus.NOT_FOUND));
+        return patientMapper.toResponse(patient);
+    }
+
+    @Override
+    public Patient findByIdOrThrow(Long id) {
         return patientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Hasta bulunamadı: " + id));
     }
+
 }

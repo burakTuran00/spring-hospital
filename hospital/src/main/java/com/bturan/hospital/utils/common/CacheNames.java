@@ -1,4 +1,4 @@
-package com.bturan.hospital.utils;
+package com.bturan.hospital.utils.common;
 
 public class CacheNames {
     public static final String HOSPITALS   = "hospitals";

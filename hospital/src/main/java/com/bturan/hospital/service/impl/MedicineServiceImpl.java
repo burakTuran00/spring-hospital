@@ -10,20 +10,18 @@ import com.bturan.hospital.exception.custom.ResourceNotFoundException;
 import com.bturan.hospital.mapper.MedicineMapper;
 import com.bturan.hospital.repository.MedicineRepository;
 import com.bturan.hospital.service.interfaces.MedicineService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class MedicineServiceImpl implements MedicineService {
 
     private final MedicineRepository medicineRepository;
     private final MedicineMapper medicineMapper;
 
-    public MedicineServiceImpl(MedicineRepository medicineRepository, MedicineMapper medicineMapper) {
-        this.medicineRepository = medicineRepository;
-        this.medicineMapper = medicineMapper;
-    }
 
     @Override
     public MedicineResponse create(MedicineCreateRequest request) {
@@ -70,7 +68,7 @@ public class MedicineServiceImpl implements MedicineService {
         medicineRepository.delete(findByIdOrThrow(id));
     }
 
-    private Medicine findByIdOrThrow(Long id) {
+    public Medicine findByIdOrThrow(Long id) {
         return medicineRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("İlaç bulunamadı: " + id));
     }

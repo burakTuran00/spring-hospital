@@ -1,4 +1,4 @@
-package com.bturan.hospital.utils;
+package com.bturan.hospital.utils.common;
 
 
 import com.bturan.hospital.dto.Auth.AuthResponse;
@@ -21,6 +21,10 @@ public class KeycloakUtil {
     private static final String KEYCLOAK_ADMIN_URL = "http://localhost:8180/admin/realms/hospital";
     private static final String MASTER_TOKEN_URL   = "http://localhost:8180/realms/master/protocol/openid-connect/token";
 
+    public static final String KEYCLOAK_TOKEN_URL = "http://localhost:8180/realms/hospital/protocol/openid-connect/token";
+    public static final String CLIENT_ID          = "hospital-client";
+    public static final String CLIENT_SECRET      = "BFhQMxYYX53YYQrd19C8esSOHnqj11zY";
+
     public String getAdminToken() {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("grant_type", "password");
@@ -32,8 +36,7 @@ public class KeycloakUtil {
         return (String) body.get("access_token");
     }
 
-    public void createUser(String adminToken, String username, String email,
-                           String firstName, String lastName, String password) {
+    public void createUser(String adminToken, String username, String email, String firstName, String lastName, String password) {
         Map<String, Object> user = Map.of(
                 "username",      username,
                 "email",         email,

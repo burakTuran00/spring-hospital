@@ -5,7 +5,7 @@ import com.bturan.hospital.dto.Medicine.MedicineResponse;
 import com.bturan.hospital.dto.Medicine.MedicineUpdateRequest;
 import com.bturan.hospital.entity.enums.MedicineClass;
 import com.bturan.hospital.service.interfaces.MedicineService;
-import com.bturan.hospital.utils.RoleConstants;
+import com.bturan.hospital.utils.common.RoleConstants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -57,8 +57,7 @@ public class MedicineController {
 
     @PostMapping
     @PreAuthorize(RoleConstants.ADMIN_ONLY)
-    public ResponseEntity<MedicineResponse> create(
-            @Valid @RequestBody MedicineCreateRequest request) {
+    public ResponseEntity<MedicineResponse> create(@Valid @RequestBody MedicineCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(medicineService.create(request));
     }
 

@@ -15,11 +15,8 @@ import java.util.List;
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
     List<Appointment> findByPatientId(Long patientId);
-
     List<Appointment> findByDoctorId(Long doctorId);
-
     List<Appointment> findByStatus(AppointmentStatus status);
-
     List<Appointment> findByType(AppointmentType type);
 
     @Query("SELECT a FROM Appointment a WHERE a.doctor.id = :doctorId AND a.appointmentDate BETWEEN :start AND :end")
@@ -38,7 +35,5 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findUpcomingAppointments(@Param("now") LocalDateTime now);
 
     @Query("SELECT COUNT(a) FROM Appointment a WHERE a.doctor.id = :doctorId AND a.status = :status")
-    Long countByDoctorIdAndStatus(
-            @Param("doctorId") Long doctorId,
-            @Param("status") AppointmentStatus status);
+    Long countByDoctorIdAndStatus(@Param("doctorId") Long doctorId, @Param("status") AppointmentStatus status);
 }

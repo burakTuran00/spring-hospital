@@ -8,7 +8,6 @@ import com.bturan.hospital.entity.enums.AppointmentStatus;
 import java.util.List;
 
 public interface AppointmentService {
-    AppointmentResponse create(AppointmentCreateRequest request);
     AppointmentResponse update(Long id, AppointmentUpdateRequest request);
     AppointmentResponse getById(Long id);
     List<AppointmentResponse> getAll();

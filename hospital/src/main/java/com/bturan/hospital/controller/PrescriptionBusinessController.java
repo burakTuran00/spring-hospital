@@ -4,7 +4,7 @@ package com.bturan.hospital.controller;
 import com.bturan.hospital.dto.Appointment.PrescriptionWriteRequest;
 import com.bturan.hospital.dto.Prescription.PrescriptionResponse;
 import com.bturan.hospital.service.interfaces.PrescriptionBusinessService;
-import com.bturan.hospital.utils.RoleConstants;
+import com.bturan.hospital.utils.common.RoleConstants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,17 +25,14 @@ public class PrescriptionBusinessController {
 
     @PostMapping("/write")
     @PreAuthorize(RoleConstants.ADMIN_OR_DOCTOR)
-    public ResponseEntity<PrescriptionResponse> write(
-            @RequestParam Long doctorId,
-            @Valid @RequestBody PrescriptionWriteRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(prescriptionBusinessService.write(doctorId, request));
+    public ResponseEntity<PrescriptionResponse> write(@RequestParam Long doctorId,
+                                                      @Valid @RequestBody PrescriptionWriteRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(prescriptionBusinessService.write(doctorId, request));
     }
 
     @GetMapping("/active")
     @PreAuthorize(RoleConstants.ALL_ROLES)
-    public ResponseEntity<List<PrescriptionResponse>> getActivePrescriptions(
-            @RequestParam Long patientId) {
+    public ResponseEntity<List<PrescriptionResponse>> getActivePrescriptions(@RequestParam Long patientId) {
         return ResponseEntity.ok(prescriptionBusinessService.getActivePrescriptions(patientId));
     }
 }

@@ -1,14 +1,12 @@
 package com.bturan.hospital.controller;
 
-import com.bturan.hospital.dto.Appointment.AppointmentCreateRequest;
 import com.bturan.hospital.dto.Appointment.AppointmentResponse;
 import com.bturan.hospital.dto.Appointment.AppointmentUpdateRequest;
 import com.bturan.hospital.entity.enums.AppointmentStatus;
 import com.bturan.hospital.service.interfaces.AppointmentService;
-import com.bturan.hospital.utils.RoleConstants;
+import com.bturan.hospital.utils.common.RoleConstants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -57,12 +55,6 @@ public class AppointmentController {
     @PreAuthorize(RoleConstants.ALL_ROLES)
     public ResponseEntity<List<AppointmentResponse>> getUpcoming() {
         return ResponseEntity.ok(appointmentService.getUpcoming());
-    }
-
-    @PostMapping
-    @PreAuthorize(RoleConstants.ADMIN_OR_DOCTOR)
-    public ResponseEntity<AppointmentResponse> create(@Valid @RequestBody AppointmentCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(appointmentService.create(request));
     }
 
     @PutMapping("/{id}")

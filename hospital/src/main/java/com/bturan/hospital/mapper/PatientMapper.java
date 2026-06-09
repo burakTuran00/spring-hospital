@@ -6,10 +6,8 @@ import com.bturan.hospital.dto.Patient.PatientUpdateRequest;
 import com.bturan.hospital.entity.Patient;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
-public class PatientMapper {
+public class PatientMapper implements BaseMapper<Patient, PatientResponse> {
 
     public Patient toEntity(PatientCreateRequest request) {
         return Patient.builder()
@@ -50,18 +48,29 @@ public class PatientMapper {
         patient.setInsuranceNumber(request.insuranceNumber());
     }
 
+    @Override
     public PatientResponse toResponse(Patient p) {
         return new PatientResponse(
-                p.getId(), p.getFirstName(), p.getLastName(), p.getTcNo(),
-                p.getBirthDate(), p.getPhone(), p.getEmail(), p.getAddress(),
-                p.getCity(), p.getGender(), p.getBloodType(), p.getAllergies(),
-                p.getChronicDiseases(), p.getEmergencyContact(), p.getEmergencyContactPhone(),
-                p.getInsuranceType(), p.getInsuranceNumber(),
-                p.getCreatedAt(), p.getUpdatedAt()
+                p.getId(),
+                p.getFirstName(),
+                p.getLastName(),
+                p.getTcNo(),
+                p.getBirthDate(),
+                p.getPhone(),
+                p.getEmail(),
+                p.getAddress(),
+                p.getCity(),
+                p.getGender(),
+                p.getBloodType(),
+                p.getAllergies(),
+                p.getChronicDiseases(),
+                p.getEmergencyContact(),
+                p.getEmergencyContactPhone(),
+                p.getInsuranceType(),
+                p.getInsuranceNumber(),
+                p.getCreatedAt(),
+                p.getUpdatedAt()
         );
     }
 
-    public List<PatientResponse> toResponseList(List<Patient> patients) {
-        return patients.stream().map(this::toResponse).toList();
-    }
 }

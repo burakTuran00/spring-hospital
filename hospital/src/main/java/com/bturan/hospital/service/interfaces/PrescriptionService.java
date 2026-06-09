@@ -17,4 +17,6 @@ public interface PrescriptionService {
     List<PrescriptionResponse> getByStatus(PrescriptionStatus status);
     List<PrescriptionResponse> getActiveByPatientId(Long patientId);
     void delete(Long id);
+
+    PrescriptionResponse updateStatus(Long id, PrescriptionStatus status);
 }

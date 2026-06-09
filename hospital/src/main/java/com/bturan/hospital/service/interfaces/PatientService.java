@@ -3,6 +3,7 @@ package com.bturan.hospital.service.interfaces;
 import com.bturan.hospital.dto.Patient.PatientCreateRequest;
 import com.bturan.hospital.dto.Patient.PatientResponse;
 import com.bturan.hospital.dto.Patient.PatientUpdateRequest;
+import com.bturan.hospital.entity.Patient;
 import com.bturan.hospital.entity.enums.InsuranceType;
 
 import java.util.List;
@@ -15,6 +16,8 @@ public interface PatientService {
     List<PatientResponse> getAll();
     List<PatientResponse> getByCity(String city);
     List<PatientResponse> getByInsuranceType(InsuranceType insuranceType);
-    List<PatientResponse> searchByName(String keyword);
     void delete(Long id);
+    PatientResponse getByEmail(String email);
+    Patient findByIdOrThrow(Long id);
+
 }

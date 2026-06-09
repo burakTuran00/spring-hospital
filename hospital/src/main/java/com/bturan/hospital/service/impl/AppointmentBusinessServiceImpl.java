@@ -1,7 +1,6 @@
 package com.bturan.hospital.service.impl;
 
 import com.bturan.hospital.dto.Appointment.*;
-import com.bturan.hospital.dto.Mail.MailDTO;
 import com.bturan.hospital.dto.Prescription.PrescriptionResponse;
 import com.bturan.hospital.entity.Appointment;
 import com.bturan.hospital.entity.Doctor;
@@ -9,94 +8,67 @@ import com.bturan.hospital.entity.Patient;
 import com.bturan.hospital.entity.enums.AppointmentStatus;
 import com.bturan.hospital.exception.custom.ResourceNotFoundException;
 import com.bturan.hospital.mapper.AppointmentBusinessMapper;
+import com.bturan.hospital.mapper.AppointmentMapper;
 import com.bturan.hospital.repository.AppointmentRepository;
-import com.bturan.hospital.repository.DoctorRepository;
-import com.bturan.hospital.repository.PatientRepository;
-import com.bturan.hospital.service.interfaces.AppointmentBusinessService;
-import com.bturan.hospital.service.interfaces.MailService;
-import com.bturan.hospital.service.interfaces.PrescriptionBusinessService;
-import com.bturan.hospital.utils.AppointmentValidationUtil;
-import com.bturan.hospital.utils.MailTemplates;
+import com.bturan.hospital.service.interfaces.*;
+import com.bturan.hospital.utils.appointment.AppointmentMailService;
+import com.bturan.hospital.utils.appointment.AppointmentValidationUtil;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class AppointmentBusinessServiceImpl implements AppointmentBusinessService {
 
     private final AppointmentRepository appointmentRepository;
-    private final PatientRepository patientRepository;
-    private final DoctorRepository doctorRepository;
+    private final PatientService patientService;
+    private final DoctorService doctorService;
+    private final AppointmentMailService appointmentMailService;
     private final PrescriptionBusinessService prescriptionBusinessService;
     private final AppointmentBusinessMapper appointmentBusinessMapper;
-    private final MailService mailService;
-
-    private static final LocalTime WORK_START = LocalTime.of(8, 0);
-    private static final LocalTime WORK_END = LocalTime.of(17, 0);
-    private static final int DEFAULT_DURATION = 30;
-
-    public AppointmentBusinessServiceImpl(AppointmentRepository appointmentRepository,
-                                          PatientRepository patientRepository,
-                                          DoctorRepository doctorRepository,
-                                          PrescriptionBusinessService prescriptionBusinessService,
-                                          AppointmentBusinessMapper appointmentBusinessMapper,
-                                          MailService mailService) {
-        this.appointmentRepository = appointmentRepository;
-        this.patientRepository = patientRepository;
-        this.doctorRepository = doctorRepository;
-        this.prescriptionBusinessService = prescriptionBusinessService;
-        this.appointmentBusinessMapper = appointmentBusinessMapper;
-        this.mailService = mailService;
-    }
+    private final AppointmentMapper appointmentMapper;
 
     @Override
-    public AppointmentResponse book(AppointmentBookRequest request) {
-        Patient patient = patientRepository.findById(request.patientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Hasta bulunamadı: " + request.patientId()));
-        Doctor doctor = doctorRepository.findById(request.doctorId())
-                .orElseThrow(() -> new ResourceNotFoundException("Doktor bulunamadı: " + request.doctorId()));
+    public AppointmentResponse book(AppointmentBookRequest request)
+    {
+        Patient patient = patientService.findByIdOrThrow(request.patientId());
+        Doctor doctor = doctorService.findByIdOrThrow(request.doctorId());
 
-        int duration = request.durationMinutes() != null ? request.durationMinutes() : DEFAULT_DURATION;
+        int duration = request.durationMinutes() != null ? request.durationMinutes() :AppointmentValidationUtil.DEFAULT_DURATION;
         LocalDateTime end = request.appointmentDate().plusMinutes(duration);
 
         AppointmentValidationUtil.validateAppointmentTime(request.appointmentDate());
 
         AppointmentValidationUtil.checkDoctorAvailability(
                 appointmentRepository.findByDoctorIdAndDateRange(
-                        doctor.getId(), request.appointmentDate().minusMinutes(duration - 1), end),
-                request.appointmentDate(), end, duration);
+                        doctor.getId(),
+                        request.appointmentDate().minusMinutes(duration - 1),
+                        end
+                ),
+                request.appointmentDate(),
+                end,
+                duration
+        );
 
         AppointmentValidationUtil.checkPatientAvailability(
                 appointmentRepository.findByPatientIdAndDateRange(
-                        patient.getId(), request.appointmentDate().minusMinutes(duration - 1), end),
-                request.appointmentDate(), end, duration);
+                        patient.getId(),
+                        request.appointmentDate().minusMinutes(duration - 1),
+                        end
+                ),
+                request.appointmentDate(),
+                end,
+                duration
+        );
 
         Appointment appointment = appointmentBusinessMapper.toEntity(request, patient, doctor);
         Appointment saved = appointmentRepository.save(appointment);
-
-        // Mail gönder
-        if (patient.getEmail() != null) {
-            mailService.send(MailDTO.builder()
-                    .to(patient.getEmail())
-                    .subject("Randevunuz Onaylandı")
-                    .template(MailTemplates.APPOINTMENT_BOOKED)
-                    .variables(Map.of(
-                            "patientName",    patient.getFirstName() + " " + patient.getLastName(),
-                            "doctorName",     doctor.getTitle() + " " + doctor.getFirstName() + " " + doctor.getLastName(),
-                            "departmentName", doctor.getDepartment().getName(),
-                            "appointmentDate", saved.getAppointmentDate().toString(),
-                            "duration",       saved.getDurationMinutes() != null ? saved.getDurationMinutes() : 30,
-                            "type",           saved.getType().name(),
-                            "fee",            saved.getFee() != null ? saved.getFee() : 0
-                    ))
-                    .build());
-        }
-
+        appointmentMailService.sendBookedMail(patient, doctor, saved);
         return appointmentBusinessMapper.toResponse(saved);
     }
 
@@ -109,22 +81,8 @@ public class AppointmentBusinessServiceImpl implements AppointmentBusinessServic
         appointment.setCancelReason(request.cancelReason());
         Appointment saved = appointmentRepository.save(appointment);
 
-        // Mail gönder
         Patient patient = appointment.getPatient();
-        if (patient.getEmail() != null) {
-            mailService.send(MailDTO.builder()
-                    .to(patient.getEmail())
-                    .subject("Randevunuz İptal Edildi")
-                    .template(MailTemplates.APPOINTMENT_CANCELLED)
-                    .variables(Map.of(
-                            "patientName",     patient.getFirstName() + " " + patient.getLastName(),
-                            "doctorName",      appointment.getDoctor().getTitle() + " " + appointment.getDoctor().getFirstName() + " " + appointment.getDoctor().getLastName(),
-                            "appointmentDate", appointment.getAppointmentDate().toString(),
-                            "cancelReason",    request.cancelReason()
-                    ))
-                    .build());
-        }
-
+        appointmentMailService.sendCancelledMail(patient, appointment.getDoctor(), saved, request.cancelReason());
         return appointmentBusinessMapper.toResponse(saved);
     }
 
@@ -140,46 +98,71 @@ public class AppointmentBusinessServiceImpl implements AppointmentBusinessServic
         appointmentRepository.save(appointment);
 
         List<PrescriptionResponse> prescriptions = new ArrayList<>();
+
         if (request.prescriptions() != null && !request.prescriptions().isEmpty()) {
-            request.prescriptions().forEach(p ->
-                    prescriptions.add(prescriptionBusinessService.write(doctorId, p)));
+            request.prescriptions().forEach(p -> prescriptions.add(prescriptionBusinessService.write(doctorId, p)));
         }
 
-        // Mail gönder
         Patient patient = appointment.getPatient();
-        if (patient.getEmail() != null) {
-            mailService.send(MailDTO.builder()
-                    .to(patient.getEmail())
-                    .subject("Muayeneniz Tamamlandı")
-                    .template(MailTemplates.APPOINTMENT_COMPLETED)
-                    .variables(Map.of(
-                            "patientName",     patient.getFirstName() + " " + patient.getLastName(),
-                            "doctorName",      appointment.getDoctor().getTitle() + " " + appointment.getDoctor().getFirstName() + " " + appointment.getDoctor().getLastName(),
-                            "appointmentDate", appointment.getAppointmentDate().toString(),
-                            "notes",           request.notes() != null ? request.notes() : ""
-                    ))
-                    .build());
-        }
+        appointmentMailService.sendCompletedMail(patient, appointment.getDoctor(), appointment, request.notes());
 
         return appointmentBusinessMapper.toCompleteResponse(appointment, prescriptions);
     }
 
     @Override
     public AvailableSlotResponse getAvailableSlots(Long doctorId, LocalDate date, Integer durationMinutes) {
-        Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Doktor bulunamadı: " + doctorId));
-
+        Doctor doctor = doctorService.findByIdOrThrow(doctorId);
         AppointmentValidationUtil.validateWeekendSlot(date.atStartOfDay());
-
-        int duration = durationMinutes != null ? durationMinutes : DEFAULT_DURATION;
-        LocalDateTime dayStart = date.atTime(WORK_START);
-        LocalDateTime dayEnd   = date.atTime(WORK_END);
+        int duration = durationMinutes != null ? durationMinutes : AppointmentValidationUtil.DEFAULT_DURATION;
+        LocalDateTime dayStart = date.atTime(AppointmentValidationUtil.WORK_START);
+        LocalDateTime dayEnd   = date.atTime(AppointmentValidationUtil.WORK_END);
 
         List<String> slots = AppointmentValidationUtil.calculateAvailableSlots(
-                appointmentRepository.findByDoctorIdAndDateRange(doctorId, dayStart, dayEnd),
-                dayStart, dayEnd, duration);
+                appointmentRepository.findByDoctorIdAndDateRange(
+                        doctorId,
+                        dayStart,
+                        dayEnd
+                ),
+                dayStart,
+                dayEnd,
+                duration);
 
         return appointmentBusinessMapper.toSlotResponse(doctor, date, duration, slots);
+    }
+
+    @Override
+    public AppointmentResponse create(AppointmentCreateRequest request) {
+        Patient patient = patientService.findByIdOrThrow(request.patientId());
+        Doctor doctor = doctorService.findByIdOrThrow(request.doctorId());
+        return appointmentBusinessMapper.toResponse(appointmentRepository.save(appointmentMapper.toEntity(request, patient, doctor)));
+    }
+
+    @Override
+    public AppointmentResponse postpone(Long appointmentId, Long doctorId, AppointmentPostponeRequest request) {
+        Appointment appointment = findByIdOrThrow(appointmentId);
+        AppointmentValidationUtil.validatePostponeRequest(appointment, doctorId);
+
+        int duration = appointment.getDurationMinutes() != null ? appointment.getDurationMinutes() : AppointmentValidationUtil.DEFAULT_DURATION;
+        LocalDateTime newEnd = request.newDate().plusMinutes(duration);
+
+        AppointmentValidationUtil.validateAppointmentTime(request.newDate());
+        AppointmentValidationUtil.checkDoctorAvailability(
+                appointmentRepository.findByDoctorIdAndDateRange(
+                        doctorId,
+                        request.newDate().minusMinutes(duration - 1),
+                        newEnd
+                ),
+                request.newDate(), newEnd, duration
+        );
+
+        appointment.setStatus(AppointmentStatus.POSTPONED);
+        appointment.setAppointmentDate(request.newDate());
+        appointment.setPostponeReason(request.postponeReason());
+        Appointment saved = appointmentRepository.save(appointment);
+
+        Patient patient = appointment.getPatient();
+        appointmentMailService.sendPostponedMail(patient, appointment.getDoctor(), saved, request.postponeReason());
+        return appointmentBusinessMapper.toResponse(saved);
     }
 
     private Appointment findByIdOrThrow(Long id) {

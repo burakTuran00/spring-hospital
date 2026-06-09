@@ -3,41 +3,42 @@ package com.bturan.hospital.service.impl;
 import com.bturan.hospital.dto.Department.DepartmentCreateRequest;
 import com.bturan.hospital.dto.Department.DepartmentResponse;
 import com.bturan.hospital.dto.Department.DepartmentUpdateRequest;
+import com.bturan.hospital.dto.Hospital.HospitalResponse;
 import com.bturan.hospital.entity.Department;
 import com.bturan.hospital.entity.Hospital;
+import com.bturan.hospital.exception.custom.BusinessException;
 import com.bturan.hospital.exception.custom.DuplicateResourceException;
 import com.bturan.hospital.exception.custom.ResourceNotFoundException;
 import com.bturan.hospital.mapper.DepartmentMapper;
 import com.bturan.hospital.repository.DepartmentRepository;
-import com.bturan.hospital.repository.HospitalRepository;
 import com.bturan.hospital.service.interfaces.DepartmentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class DepartmentServiceImpl implements DepartmentService {
 
     private final DepartmentRepository departmentRepository;
-    private final HospitalRepository hospitalRepository;
     private final DepartmentMapper departmentMapper;
-
-    public DepartmentServiceImpl(DepartmentRepository departmentRepository,
-                                 HospitalRepository hospitalRepository,
-                                 DepartmentMapper departmentMapper) {
-        this.departmentRepository = departmentRepository;
-        this.hospitalRepository = hospitalRepository;
-        this.departmentMapper = departmentMapper;
-    }
+    private final HospitalServiceImpl hospitalService;
 
     @Override
-    public DepartmentResponse create(DepartmentCreateRequest request) {
+    public DepartmentResponse create(DepartmentCreateRequest request)
+    {
         if (departmentRepository.existsByNameAndHospitalId(request.name(), request.hospitalId())) {
             throw new DuplicateResourceException("Bu hastanede aynı isimli departman mevcut: " + request.name());
         }
-        Hospital hospital = hospitalRepository.findById(request.hospitalId())
-                .orElseThrow(() -> new ResourceNotFoundException("Hastane bulunamadı: " + request.hospitalId()));
-        return departmentMapper.toResponse(departmentRepository.save(departmentMapper.toEntity(request, hospital)));
+
+        Hospital hospital = hospitalService.findByIdOrThrow(request.hospitalId());
+
+        Department department = departmentMapper.toEntity(request, hospital);
+        departmentRepository.save(department);
+        return departmentMapper.toResponse(department);
     }
 
     @Override
@@ -45,6 +46,18 @@ public class DepartmentServiceImpl implements DepartmentService {
         Department department = findByIdOrThrow(id);
         departmentMapper.updateEntity(department, request);
         return departmentMapper.toResponse(departmentRepository.save(department));
+    }
+
+    @Override
+    public List<HospitalResponse> getHospitalsByDepartmentId(Long departmentId) {
+        Department dept = departmentRepository.findById(departmentId)
+                .orElseThrow(() -> new BusinessException("Departman bulunamadı.", HttpStatus.NOT_FOUND));
+
+        List<Department> sameDepartments = departmentRepository.findByName(dept.getName());
+
+        return sameDepartments.stream()
+                .map(d -> hospitalService.getById(d.getHospital().getId()))
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -63,11 +76,6 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
-    public List<DepartmentResponse> search(String keyword) {
-        return departmentMapper.toResponseList(departmentRepository.searchByName(keyword));
-    }
-
-    @Override
     public void delete(Long id) {
         departmentRepository.delete(findByIdOrThrow(id));
     }
@@ -77,7 +85,8 @@ public class DepartmentServiceImpl implements DepartmentService {
         return departmentMapper.toResponse(departmentRepository.findByDoctorsId(doctorId));
     }
 
-    private Department findByIdOrThrow(Long id) {
+    @Override
+    public Department findByIdOrThrow(Long id) {
         return departmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Departman bulunamadı: " + id));
     }
